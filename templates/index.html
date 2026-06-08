@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Система мониторинга - Главная</title>
+    <style>
+        body { font-family: monospace; background: #fff; color: #000; margin: 40px; }
+        nav { margin-bottom: 30px; padding-bottom: 15px; border-bottom: 1px solid #000; }
+        nav a { color: #000; text-decoration: none; margin-right: 15px; font-weight: bold; }
+        nav a:hover { text-decoration: underline; }
+        h1, h2 { text-transform: uppercase; margin-bottom: 20px; }
+        .stats-container { display: flex; gap: 20px; flex-wrap: wrap; }
+        .stat-box { border: 1px solid #000; padding: 15px; min-width: 250px; }
+    </style>
+</head>
+<body>
+<nav>
+    <a href="/">[ ГЛАВНАЯ ]</a>
+    <a href="/catalog">[ КАТАЛОГ ОБЪЕКТОВ ]</a>
+    <a href="/management">[ МЕНЕДЖМЕНТ СТРУКТУРЫ ]</a>
+    <a href="/users">[ ПОЛЬЗОВАТЕЛИ ]</a>
+    <a href="/requests">[ ЖУРНАЛ ЗАЯВОК ]</a>
+</nav>
+
+    <h1>Сводная аналитика (Агрегация PostgreSQL)</h1>
+    
+    <div class="stats-container">
+        {% for stat in stats %}
+        <div class="stat-box">
+            <div><strong>Статус: {{ stat['sale_status'] }}</strong></div>
+            <div style="margin-top: 8px;">Всего объектов: {{ stat['total_count'] }}</div>
+            <div>Общая стоимость: ${{ stat['total_value'] }}</div>
+            <div>Средняя цена: ${{ stat['avg_price'] }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</body>
+</html>

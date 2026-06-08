@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Система мониторинга - Заявки</title>
+    <style>
+        body { font-family: monospace; background: #fff; color: #000; margin: 40px; }
+        nav { margin-bottom: 30px; padding-bottom: 15px; border-bottom: 1px solid #000; }
+        nav a { color: #000; text-decoration: none; margin-right: 15px; font-weight: bold; }
+        nav a:hover { text-decoration: underline; }
+        h1, h2 { text-transform: uppercase; margin-bottom: 20px; }
+        .panel { border: 1px solid #000; padding: 20px; margin-bottom: 30px; max-width: 400px; }
+        .form-group { margin-bottom: 12px; }
+        label { display: block; margin-bottom: 4px; font-weight: bold; }
+        input, select { width: 100%; padding: 6px; border: 1px solid #000; box-sizing: border-box; font-family: inherit; }
+        button { background: #000; color: #fff; border: 1px solid #000; padding: 8px 16px; cursor: pointer; font-family: inherit; text-transform: uppercase; font-weight: bold; }
+        button:hover { background: #fff; color: #000; }
+        .item-card { border: 1px solid #000; padding: 15px; margin-bottom: 15px; max-width: 600px; }
+        .meta { color: #555; font-size: 0.9rem; margin-top: 5px; }
+        .actions { margin-top: 10px; display: flex; gap: 15px; align-items: center; }
+        .actions select { width: auto; padding: 4px; }
+        .btn-del { background: #fff; color: #000; text-transform: none; padding: 4px 8px; font-size: 0.85rem; font-weight: normal; }
+    </style>
+</head>
+<body>
+<nav>
+    <a href="/">[ ГЛАВНАЯ ]</a>
+    <a href="/catalog">[ КАТАЛОГ ОБЪЕКТОВ ]</a>
+    <a href="/management">[ МЕНЕДЖМЕНТ СТРУКТУРЫ ]</a>
+    <a href="/users">[ ПОЛЬЗОВАТЕЛИ ]</a>
+    <a href="/requests">[ ЖУРНАЛ ЗАЯВОК ]</a>
+</nav>
+
+    <h1>Документоориентированный сегмент (MongoDB)</h1>
+    
+    <h2>Регистрация нового обращения (CREATE)</h2>
+    <div class="panel">
+        <form action="/submit_request" method="post">
+            <div class="form-group">
+                <label>Имя заявителя</label>
+                <input type="text" name="client_name" required>
+            </div>
+            <div class="form-group">
+                <label>Идентификатор объекта</label>
+                <input type="text" name="unit_number" required>
+            </div>
+            <div class="form-group">
+                <label>Канал связи</label>
+                <input type="text" name="contact_info" required>
+            </div>
+            <button type="submit">Добавить</button>
+        </form>
+    </div>
+
+    <h2>Журнал входящих обращений (UPDATE / DELETE)</h2>
+    <div>
+        {% for req in mongo_requests %}
+        <div class="item-card">
+            <div><strong>Заявитель: {{ req['client_name'] }}</strong> (Объект: {{ req['unit_number'] }})</div>
+            <div class="meta">Связь: {{ req['contact_info'] }}</div>
+            <div class="meta">Текущий статус: {{ req['status'] }}</div>
+            
+            <div class="actions">
+                <form action="/update_request_status/{{ req['_id'] }}" method="post" style="display:inline;">
+                    <select name="new_status" onchange="this.form.submit()">
+                        <option value="" selected disabled>Изменить статус</option>
+                        <option value="В работе">В работе</option>
+                        <option value="Завершено">Завершено</option>
+                    </select>
+                </form>
+                
+                <form action="/delete_request/{{ req['_id'] }}" method="post" style="display:inline;">
+                    <button type="submit" class="btn-del">Удалить</button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <div>Записи в журнале отсутствуют.</div>
+        {% endfor %}
+    </div>
+</body>
+</html>
